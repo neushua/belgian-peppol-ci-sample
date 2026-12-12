@@ -13,8 +13,24 @@ while read -r sha name url; do
   f="$DEST/$name"
   if [ ! -f "$f" ] || [ "$(sha256sum "$f" | cut -d' ' -f1)" != "$sha" ]; then
     echo "fetch  $name"
-    curl -fsSL --retry 3 --max-time 600 -o "$f.part" "$url" || { echo "ERROR download failed: $url" >&2; rm -f "$f.part"; status=2; continue; }
-    mv "$f.part" "$f"
+    fetched=0
+    urls=("$url")
+    if [[ "$url" == https://repo1.maven.org/maven2/* ]]; then
+      urls+=("https://maven-central.storage-download.googleapis.com/maven2/${url#https://repo1.maven.org/maven2/}")
+    fi
+    for u in "${urls[@]}"; do
+      if curl -fsSL --retry 2 --max-time 600 -o "$f.part" "$u"; then
+        mv "$f.part" "$f"
+        fetched=1
+        break
+      fi
+      rm -f "$f.part"
+    done
+    if [ "$fetched" -ne 1 ]; then
+      echo "ERROR download failed: $url" >&2
+      status=2
+      continue
+    fi
   fi
   got="$(sha256sum "$f" | cut -d' ' -f1)"
   if [ "$got" != "$sha" ]; then echo "ERROR checksum mismatch: $name expected $sha got $got" >&2; status=2; else echo "ok     $name"; fi
