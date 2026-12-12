@@ -1,0 +1,17 @@
+# checksums.lock - pinned upstream validation dependencies (NOT redistributed in this repo).
+# Fetch with runner/fetch-deps.sh into $PEPPOL_VALIDATOR_DIR (default /tmp/peppol-validator).
+# The runner refuses to validate (exit 2) unless every file below matches its SHA-256.
+#
+# Rule release : Peppol BIS Billing 3.0.22 "2026 October Hotfix" (OpenPeppol/peppol-bis-invoice-3,
+#                tag 3.0.22 = commit 38d693d71d28d813781323a6ca97324edcc4d239), the set OpenPeppol
+#                lists as mandatory from 2026-12-14. Both .sch files are byte-identical to
+#                https://docs.peppol.eu/poacc/billing/3.0/files/ as of 2026-12-12.
+# Syntax       : OASIS UBL 2.1 (os-UBL-2.1) XSD.
+# Engine       : SchXslt 1.10.1 (Schematron -> XSLT 2.0) executed on SaxonC-HE 13.1.1 (saxonche),
+#                XSD via lxml 6.2.1 / libxml2. Python packages are pinned in runner/requirements.txt.
+#
+# format: <sha256>  <local file name>  <url>
+268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3  CEN-EN16931-UBL.sch  https://raw.githubusercontent.com/OpenPeppol/peppol-bis-invoice-3/38d693d71d28d813781323a6ca97324edcc4d239/rules/sch/CEN-EN16931-UBL.sch
+f637444fab75a6da7e5004f94a6de8e71383ef5658dafe6c68925103b17ea148  PEPPOL-EN16931-UBL.sch  https://raw.githubusercontent.com/OpenPeppol/peppol-bis-invoice-3/38d693d71d28d813781323a6ca97324edcc4d239/rules/sch/PEPPOL-EN16931-UBL.sch
+60b80d76394a8a2add90723ecb8e0e2e9d826775de9749df37a72d60703f86ed  UBL-2.1.zip  https://docs.oasis-open.org/ubl/os-UBL-2.1/UBL-2.1.zip
+4f4f21edab7b37f96ad59ae12a344d3510f1092ac46b6d81a4efa0120b73cb58  schxslt-1.10.1.jar  https://repo1.maven.org/maven2/name/dmaus/schxslt/schxslt/1.10.1/schxslt-1.10.1.jar

@@ -1,0 +1,33 @@
+name: fixtures
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      PEPPOL_VALIDATOR_DIR: ${{ runner.temp }}/peppol-validator
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pinned runner packages
+        run: python -m pip install --disable-pip-version-check -r runner/requirements.txt
+      - name: Fetch pinned validator bundle and verify checksums.lock
+        run: bash runner/fetch-deps.sh
+      - name: Run fixtures (0 = 5/5 match, 1 = expectation mismatch, 2 = setup error)
+        run: python runner/run_fixtures.py --out reports
+      - name: Upload JSON and JUnit reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: peppol-fixture-reports
+          path: reports/

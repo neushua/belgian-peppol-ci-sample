@@ -1,0 +1,144 @@
+{
+  "schema_version": 1,
+  "note": "Synthetic illustrative test assets by Neushua Studio. 'fatal' and 'warnings' are the exact rule-ID sets the pinned validator emitted on the verified run; any change is reported as a mismatch (exit 1) so rule-release drift is surfaced, never silently ignored.",
+  "pinned_validator": {
+    "rule_release": "Peppol BIS Billing 3.0.22 (2026 October Hotfix, OpenPeppol mandatory from 2026-12-14)",
+    "rule_source_commit": "OpenPeppol/peppol-bis-invoice-3@38d693d71d28d813781323a6ca97324edcc4d239",
+    "syntax": "OASIS UBL 2.1 XSD",
+    "engine": "SchXslt 1.10.1 on SaxonC-HE 13.1.1 (saxonche); XSD via lxml 6.2.1",
+    "verified_on": "2026-12-12"
+  },
+  "fixtures": [
+    {
+      "file": "01-be-invoice-380-valid.xml",
+      "root": "Invoice",
+      "purpose": "Baseline Belgian invoice 380; positive scenario for PEPPOL-COMMON-R043, PEPPOL-EN16931-R003, BR-CO-10 and BR-CO-16.",
+      "xsd": "pass",
+      "required_fatal": [],
+      "fatal": [],
+      "warnings": [],
+      "harness_checks": [
+        {
+          "name": "no OrderReference",
+          "xpath": "count(/inv:Invoice/cac:OrderReference)",
+          "equals": 0
+        },
+        {
+          "name": "buyer reference",
+          "xpath": "string(/inv:Invoice/cbc:BuyerReference)",
+          "equals": "QA-BE-001"
+        },
+        {
+          "name": "payable amount",
+          "xpath": "string(/inv:Invoice/cac:LegalMonetaryTotal/cbc:PayableAmount)",
+          "equals": "121.00"
+        }
+      ]
+    },
+    {
+      "file": "02-be-buyer-0208-bad-checksum.xml",
+      "root": "Invoice",
+      "purpose": "Buyer EndpointID (scheme 0208) keeps 10 digits but final two check digits changed (0000000196 -> 0000000123).",
+      "xsd": "pass",
+      "required_fatal": [
+        "PEPPOL-COMMON-R043"
+      ],
+      "fatal": [
+        "PEPPOL-COMMON-R043"
+      ],
+      "warnings": [],
+      "harness_checks": [
+        {
+          "name": "buyer endpoint is 10 digits",
+          "xpath": "string-length(/inv:Invoice/cac:AccountingCustomerParty/cac:Party/cbc:EndpointID[@schemeID='0208'])",
+          "equals": 10
+        }
+      ]
+    },
+    {
+      "file": "03-be-no-buyer-or-order-ref.xml",
+      "root": "Invoice",
+      "purpose": "BuyerReference removed and no OrderReference present.",
+      "xsd": "pass",
+      "required_fatal": [
+        "PEPPOL-EN16931-R003"
+      ],
+      "fatal": [
+        "PEPPOL-EN16931-R003"
+      ],
+      "warnings": [],
+      "harness_checks": [
+        {
+          "name": "no OrderReference",
+          "xpath": "count(/inv:Invoice/cac:OrderReference)",
+          "equals": 0
+        },
+        {
+          "name": "no BuyerReference",
+          "xpath": "count(/inv:Invoice/cbc:BuyerReference)",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "file": "04-be-line-total-one-cent-off.xml",
+      "root": "Invoice",
+      "purpose": "LegalMonetaryTotal/LineExtensionAmount 100.01 while the invoice line net stays 100.00. BR-CO-13 is a reviewed collateral fatal (tax-exclusive 100.00 no longer equals the stated line total).",
+      "xsd": "pass",
+      "required_fatal": [
+        "BR-CO-10"
+      ],
+      "collateral_fatal_reviewed": [
+        "BR-CO-13"
+      ],
+      "fatal": [
+        "BR-CO-10",
+        "BR-CO-13"
+      ],
+      "warnings": [],
+      "harness_checks": [
+        {
+          "name": "line net unchanged",
+          "xpath": "string(/inv:Invoice/cac:InvoiceLine/cbc:LineExtensionAmount)",
+          "equals": "100.00"
+        }
+      ]
+    },
+    {
+      "file": "05-be-credit-note-381-valid.xml",
+      "root": "CreditNote",
+      "purpose": "Credit note 381 for fixture 01 (1 x 50.00 + 21% VAT). The original-invoice reference check is a sample harness check, not a general Peppol requirement.",
+      "xsd": "pass",
+      "required_fatal": [],
+      "fatal": [],
+      "warnings": [],
+      "harness_checks": [
+        {
+          "name": "original invoice reference = fixture 01 ID",
+          "xpath": "string(/cn:CreditNote/cac:BillingReference/cac:InvoiceDocumentReference/cbc:ID)",
+          "equals": "QA-BE-INV-0001"
+        },
+        {
+          "name": "line extension total",
+          "xpath": "string(/cn:CreditNote/cac:LegalMonetaryTotal/cbc:LineExtensionAmount)",
+          "equals": "50.00"
+        },
+        {
+          "name": "tax exclusive total",
+          "xpath": "string(/cn:CreditNote/cac:LegalMonetaryTotal/cbc:TaxExclusiveAmount)",
+          "equals": "50.00"
+        },
+        {
+          "name": "VAT total",
+          "xpath": "string(/cn:CreditNote/cac:TaxTotal/cbc:TaxAmount)",
+          "equals": "10.50"
+        },
+        {
+          "name": "payable total",
+          "xpath": "string(/cn:CreditNote/cac:LegalMonetaryTotal/cbc:PayableAmount)",
+          "equals": "60.50"
+        }
+      ]
+    }
+  ]
+}
